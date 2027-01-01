@@ -4,13 +4,13 @@ import Nav from "../redesign/Nav";
 import Footer from "../redesign/Footer";
 
 /* ============================================================
-   DVC host — shared by /dvc and /dvc/[month]
+   DVC host — shared by /dvc and /dvc/[year]/[month]
    ============================================================ */
 
-const SHELL_URL = "/dvc/dvc-2026-shell.html";
-const CSS_URL = "/dvc/dvc-2026.css";
-const DATA_URL = "/dvc/dvc-2026-data.js";
-const NAV_URL = "/dvc/dvc-2026-nav.js";
+const SHELL_URL = "/dvc/dvc-shell.html";
+const CSS_URL = "/dvc/dvc.css";
+const READER_URL = "/dvc/dvc-reader.js";
+const NAV_URL = "/dvc/dvc-nav.js";
 
 declare global {
   interface Window {
@@ -41,10 +41,11 @@ const loadScriptOnce = (src: string) =>
   });
 
 type Props = {
+  year?: string;
   monthSlug?: string;
 };
 
-export default function DVCHost({ monthSlug }: Props) {
+export default function DVCHost({ year, monthSlug }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [shell, setShell] = useState<string>("");
   const [err, setErr] = useState(false);
@@ -71,7 +72,7 @@ export default function DVCHost({ monthSlug }: Props) {
     if (!shell || !rootRef.current) return;
     let cancelled = false;
 
-    loadScriptOnce(DATA_URL)
+    loadScriptOnce(READER_URL)
       .then(() => {
         if (!cancelled) return loadScriptOnce(NAV_URL);
       })
@@ -107,12 +108,12 @@ export default function DVCHost({ monthSlug }: Props) {
       <Head>
         <title>
           {titleMonth
-            ? `Daily Victory Confession · ${titleMonth} 2026 | House of Joy Church Worldwide`
-            : "Daily Victory Confession 2026 | House of Joy Church Worldwide"}
+            ? `Daily Victory Confession · ${titleMonth} ${year} | House of Joy Church Worldwide`
+            : "Daily Victory Confession | House of Joy Church Worldwide"}
         </title>
         <meta
           name="description"
-          content="Daily Victory Confession — decree it, see it established. A daily devotional of decrees, prophecy, and prayer, July to December 2026. Job 22:28."
+          content="Daily Victory Confession — decree it, see it established. A daily devotional of decrees, prophecy, and prayer for every day of the year. Job 22:28."
         />
         <link rel="stylesheet" href={CSS_URL} />
       </Head>

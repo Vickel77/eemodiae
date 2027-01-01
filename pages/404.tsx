@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import styled from "styled-components";
 import Nav from "../components/redesign/Nav";
 import Footer from "../components/redesign/Footer";
+import { DVC_MONTHS, isDvcMonth, isDvcYear, yearForBareMonth } from "../lib/dvc/years";
 
 /* ============================================================
    Interactive 404 — keep visitors in the house.
@@ -36,11 +37,6 @@ const DESTINATIONS: Destination[] = [
   { href: "/bookings", label: "Bookings", blurb: "Invite Emmanuel to minister.", aliases: ["bookings", "booking", "invite", "speak", "speaking", "appointment"] },
   { href: "/events", label: "Events", blurb: "Gatherings, crusades and campaigns.", aliases: ["events", "event", "crusade", "conference"] },
   { href: "/give", label: "Give", blurb: "Partner with the work.", aliases: ["give", "offering", "tithe", "partner", "donation", "sow"] },
-];
-
-const DVC_MONTHS = [
-  "january", "february", "march", "april", "may", "june",
-  "july", "august", "september", "october", "november", "december",
 ];
 
 const normalize = (s: string) =>
@@ -104,11 +100,12 @@ const parentHint = (rawPath: string): Destination | null => {
 };
 
 const dvcMonthHint = (pathTokens: string[]): Destination | null => {
+  const askedYear = pathTokens.find(isDvcYear);
   for (const token of pathTokens) {
     for (const month of DVC_MONTHS) {
       if (token === month || (token.length >= 4 && editDistance(token, month) <= 2)) {
         return {
-          href: `/dvc/${month}`,
+          href: `/dvc/${askedYear && isDvcMonth(askedYear, month) ? askedYear : yearForBareMonth(month)}/${month}`,
           label: `DVC · ${month[0].toUpperCase()}${month.slice(1)}`,
           blurb: `Open the ${month} Daily Voice Call.`,
           aliases: [month, "dvc"],
